@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-#  Ενημέρωση MyApps — Christos S Magides — έκδοση 19-11-2026 (β)
+#  Ενημέρωση MyApps — Christos S Magides — έκδοση 30-11-2026
 #  Παίρνει από το GitHub ΜΟΝΟ ό,τι άλλαξε και ενημερώνει τους φακέλους
 #  μέσα στο ~/Desktop/MyApps. Δεν σβήνει ποτέ τίποτα: αν ένας φάκελος
 #  έχει δικές σου αλλαγές, πρώτα τον αντιγράφει στα «ΠΑΛΙΑ ΑΡΧΕΙΑ».
@@ -8,7 +8,15 @@
 
 MYAPPS="${MYAPPS:-$HOME/Desktop/MyApps}"
 OWNER="Christos1354"
-REPOS="${REPOS:-innerlife1111 kalimera-mou oktoichos english-4all chords News mnimi-sofia sofoi-4all QR-4all isokratis-4all Ygeia-4all photo-cleanup-4all ypografi}"
+# Ο κατάλογος των εφαρμογών διαβάζεται κάθε φορά από το αρχείο efarmoges.txt
+# στο GitHub (ypografi). Έτσι, όταν φτιάχνουμε νέα εφαρμογή, αρκεί να μπει
+# εκεί μία γραμμή — το πρόγραμμα στον Mac δεν χρειάζεται να αλλάξει.
+# Αν δεν υπάρχει διαδίκτυο, χρησιμοποιεί τον κατάλογο που ακολουθεί.
+REPOS_EDO="innerlife1111 kalimera-mou oktoichos english-4all chords News mnimi-sofia sofoi-4all QR-4all isokratis-4all Ygeia-4all photo-cleanup-4all ypografi aftoexelixi-4all aftognosia-4all avli-mas programma-mas self-care-4all"
+if [ -z "$REPOS" ]; then
+  REPOS="$(curl -fsSL -m 15 "https://raw.githubusercontent.com/$OWNER/ypografi/main/efarmoges.txt" 2>/dev/null | sed 's/#.*//' | tr -s ' \t\r' '\n' | grep -E '^[A-Za-z0-9._-]+$' | tr '\n' ' ')"
+  [ -z "$REPOS" ] && REPOS="$REPOS_EDO"
+fi
 PALIA="$MYAPPS/ΠΑΛΙΑ ΑΡΧΕΙΑ"
 STIGMI="$(date +%d-%m-%Y_%H-%M)"
 export GIT_TERMINAL_PROMPT=0
