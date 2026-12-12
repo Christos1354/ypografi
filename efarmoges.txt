@@ -1,6 +1,6 @@
 # Οι εφαρμογές του Χρίστου που κατεβάζει το «Ενημέρωση MyApps».
 # Μία εφαρμογή σε κάθε γραμμή, με το όνομα που έχει στο GitHub.
-# Ενημέρωση: 30-11-2026
+# Ενημέρωση: 12-12-2026
 innerlife1111
 kalimera-mou
 oktoichos
@@ -19,3 +19,8 @@ aftognosia-4all
 avli-mas
 programma-mas
 self-care-4all
+life-4all
+alitheia-4all
+mia-zoi-4all
+Paixnidokosmos
+Paizo-me-ton-pappou
