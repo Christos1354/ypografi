@@ -1,9 +1,9 @@
-/* Ypografi - Christos S Magides - 2026 - έκδοση 19-11-2026 (σύντομο θέμα: «Μήνυμα από» + όνομα εφαρμογής) */
+/* Ypografi - 2026 - έκδοση 21-12-2026 (όνομα στην υπογραφή: μόνο «Χρίστος») */
 (function () {
   if (window.__ypografiCSM) return;
   window.__ypografiCSM = true;
 
-  var onoma = "Christos S Magides";
+  var onoma = "Χρίστος";
   var etos = "2026";
 
   /* [κουμπί, θέμα μηνύματος, αρχή μηνύματος] */
