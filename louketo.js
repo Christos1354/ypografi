@@ -1,5 +1,6 @@
-/* Louketo - έκδοση 23-12-2026
-   Κοινό λουκέτο για όλες τις εφαρμογές. Ποιες κλειδώνουν το λέει το αρχείο KLEIDOMA.txt (ΝΑΙ / ΟΧΙ).
+/* Louketo - έκδοση 2 (23-12-2026)
+   Κοινό λουκέτο για όλες τις εφαρμογές. Ανοίγει και κλείνει από τη σελίδα με τα κουμπιά (efarmoges-4all/louketa.html).
+   Κάθε νέο κλείδωμα ζητά ξανά τον κωδικό, μία φορά σε κάθε συσκευή.
    Στις ανοιχτές εφαρμογές δεν εμφανίζει τίποτα. */
 (function () {
   if (window.__louketo) return;
@@ -15,36 +16,20 @@
   }
   if (!onoma) return;
 
-  var LISTA = "https://raw.githubusercontent.com/Christos1354/ypografi/main/KLEIDOMA.txt";
+  var LISTA = "https://avli-mas.pages.dev/api/louketo";
   var SOSTO = "15pv69s";   /* αποτύπωμα του κωδικού, όχι ο ίδιος ο κωδικός */
   var K_OK = "louketo-ok", K_KAT = "louketo-katastasi";
 
   function H(t) { var h = 2166136261; t = "louketo:" + t; for (var i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); }
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
-  function apla(t) { return t.normalize("NFD").replace(/[\u0300-\u036f\s]/g, "").toLowerCase().replace(/ς/g, "σ"); }
-
-  /* true = κλειδωμένη, false = ανοιχτή, null = δεν γράφει κάτι καθαρό */
-  function diavase(txt) {
-    var r = null;
-    txt.split(/\r?\n/).forEach(function (g) {
-      g = g.replace(/#.*/, "");
-      var i = g.lastIndexOf("=");
-      if (i < 0 || apla(g.slice(0, i)) !== apla(onoma)) return;
-      var v = apla(g.slice(i + 1));
-      if (/^(οχι|oxi|ohi|no|νο)$/.test(v)) r = false;
-      else if (/^(ναι|nai|yes)$/.test(v) || (/^[νn][αa][ιi]$/.test(v))) r = true;
-      else if (/^[οo][χx][ιi]$/.test(v)) r = false;
-    });
-    return r;
-  }
-
-  var pyli = null, palio = "", anoikse = false;
-  function ksekleidoto() { return anoikse || get(K_OK) === SOSTO; }
+  /* ts = πότε κλειδώθηκε (0 = ανοιχτή) */
+  var pyli = null, palio = "", ts = 0, anoikse = 0;
+  function ksekleidoto() { var k = get(K_OK); return anoikse === ts || k === SOSTO + ":" + ts || (ts === 1 && k === SOSTO); }
 
   function kleidose() {
     if (pyli || ksekleidoto()) return;
-    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { if (thelo) kleidose(); }); return; }
+    if (!document.body) { document.addEventListener("DOMContentLoaded", function () { if (ts) kleidose(); }); return; }
     pyli = document.createElement("div");
     pyli.id = "louketo-pyli";
     pyli.className = "notranslate";
@@ -70,7 +55,7 @@
     q("button").textContent = "Άνοιγμα";
     q("form").addEventListener("submit", function (e) {
       e.preventDefault();
-      if (H(q("input").value.trim()) === SOSTO) { anoikse = true; set(K_OK, SOSTO); vgale(); }
+      if (H(q("input").value.trim()) === SOSTO) { anoikse = ts; set(K_OK, SOSTO + ":" + ts); vgale(); }
       else { q(".m").textContent = "Λάθος κωδικός. Δοκίμασε ξανά."; q("input").value = ""; q("input").focus(); }
     });
     /* τα πλήκτρα δεν περνούν στην εφαρμογή από πίσω */
@@ -86,17 +71,19 @@
     document.documentElement.style.overflow = palio;
   }
 
-  /* Ξεκινά με ό,τι ήξερε την τελευταία φορά, μετά ρωτά τον κατάλογο. */
+  /* Ξεκινά με ό,τι ήξερε την τελευταία φορά, μετά ρωτά. Χωρίς ίντερνετ μένει όπως ήταν. */
   var kat = get(K_KAT);
-  var thelo = kat ? kat === "NAI" : S.getAttribute("data-arxika") === "NAI";
-  if (thelo) kleidose();
+  ts = /^\d+$/.test(kat || "") ? +kat : (kat === "NAI" || (!kat && S.getAttribute("data-arxika") === "NAI")) ? 1 : 0;
+  if (ts) kleidose();
   function rota() {
-    fetch(LISTA, { cache: "no-cache" }).then(function (x) { return x.ok ? x.text() : ""; }).then(function (t) {
-      var v = diavase(t);
-      if (v === null) return;
-      thelo = v; set(K_KAT, v ? "NAI" : "OXI");
-      if (v) kleidose(); else vgale();
+    fetch(LISTA, { cache: "no-store" }).then(function (x) { return x.ok ? x.json() : {}; }).then(function (m) {
+      var v = m[onoma];
+      if (typeof v !== "number") return;
+      if (v !== ts) { ts = v; if (pyli && !v) vgale(); }
+      set(K_KAT, String(v));
+      if (v) kleidose();
     }).catch(function () {});
   }
   rota();
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) rota(); });
 })();
